@@ -165,10 +165,15 @@ def analyse(responses: list[dict], key: dict[str, dict], bootstrap: int = 4000,
             u_n = int(totals.sum()) - t_n
             fisher = fisher_exact_2x2(t_w, t_n - t_w, u_w, u_n - u_w)
 
+        raw = [max(votes) / sum(votes) for votes in agreement] if agreement else []
         result["blocks"][block] = {
             "name": BLOCKS.get(block, block),
             "trials": int(totals.sum()), "listeners": len(names),
             "treatment_share": proportion, "low": float(low), "high": float(high),
+            "items": len(agreement),
+            "items_preferring_treatment": int(sum(1 for v in agreement if v[0] > v[1])),
+            "unanimous_items": int(sum(1 for v in agreement if max(v) == sum(v))),
+            "raw_agreement": float(np.mean(raw)) if raw else float("nan"),
             "p_value": p_sign, "p_method": "listener-level sign test",
             "listeners_favouring": favouring, "listeners_decisive": int(decisive.sum()),
             "kappa": fleiss_kappa(np.array(agreement)) if agreement else float("nan"),

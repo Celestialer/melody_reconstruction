@@ -136,7 +136,8 @@ $\g=(g_1,\dots,g_L)$。反过来，给定一串整数，能不能生成一段像
 两者共用反向过程。重建时被改动的位置仅用于评分，模型从受扰序列和可用条件推断原片段。
 
 \textbf{证据：数字还是耳朵。} 符号指标能说“音高对了多少”，说不了“像不像民歌”。
-本文交付一套双盲试听装置与预注册的分析方案，把听感证据与数值证据并列，而不是用数值代替听感。
+本文用一套双盲试听装置与预注册的分析方案收回了 \ListenN 名听者的 \ListenJudged 个判定，
+把听感证据与数值证据并列，而不是用数值代替听感。
 
 \subsection{本文的结论}
 
@@ -490,12 +491,12 @@ T3（自然度）播两条生成（模型 P / 三阶马尔科夫），问“哪�
 \textbf{分析}：偏好比例与 95\% 置信区间（按听者聚类自助）；对 50\% 的检验在\emph{听者级}做符号检验
 ——每位听者按其多数偏好计一次，避免把同一人的 24 题当作独立试验；听者间一致性用 Fleiss' $\kappa$~\cite{fleiss1971}；
 并按“是否受过 $\ge3$ 年音乐训练”分层报告，两层差异用 Fisher 精确检验。
-按 24 题 $\times$ 9 人 $=216$ 个判定；由于检验在听者级进行，功效受听者人数而非题目数限制，
-9 人时只能检出较强的偏好，增加听者比增加题目更能提高功效。
-
-\textbf{本文的位置}：装置、刺激、随机化、导出与分析脚本都已就绪并跑通；
-真人听者的数据按要求留白，表~\ref{tab:listening} 给出待填的骨架与每一格的定义。
-这不是遗漏，而是把“人来做的那部分”明确交出去。
+实际回收 \ListenN 名听者的 24 题 $\times$ \ListenN 人 $=\ListenJudged$ 个判定。
+由于检验在听者级进行，功效受听者人数而非题目数限制：\ListenN 名听者全部作出决定性判断时，
+双侧符号检验能取到的最小 $p$ 是 \ListenMinP，因此这一样本量只能检出很强的偏好；
+阴性结果只能读作“在这个规模下没有证据”，不能读作“证明听不出”。
+另需说明，\ListenN 名听者全部自报未受过 $\ge3$ 年音乐训练，
+“受训 vs 未受训”的分层比较（Fisher 精确检验）因此无法进行，全部结果都属于未受训层。
 
 \subsection{统计推断}
 
@@ -693,8 +694,9 @@ $t=32$ 时，输出前两小节形成了以重复 E3、B3 为主的新片段，�
 
 把三件事放在一起，这张表说的是：\emph{在这三个维度上，没有一种方法同时赢}。
 遗传算法赢在“骗尺子”，马尔科夫赢在“便宜”，扩散模型是唯一在“恢复了一部分风格”
-与“仍然像民歌”之间同时站住的。这也是本文坚持把听感实验留白的理由：
-“像不像民歌”这一列，只有耳朵能填——而听觉对旋律的期待恰恰对“大跳之后怎么走”最敏感~\cite{temperley2001,huron2006}。
+与“仍然像民歌”之间同时站住的。“像不像民歌”这一列只有耳朵能填——而听觉对旋律的期待恰恰对“大跳之后怎么走”最敏感~\cite{temperley2001,huron2006}。
+第~\ref{sec:listening} 节的听感实验把这一列填上了：自然度的强制二选一里扩散以 \ListenNaturalShare 胜出
+（\ListenNaturalFav\ 听者）；地域风格的配对听辨里省条件与无条件打平（\ListenStyleShare）。
 
 \subsection{去噪步数}
 \label{sec:steps}
@@ -715,17 +717,46 @@ $t=32$ 时，输出前两小节形成了以重复 E3、B3 为主的新片段，�
 “几乎全靠模型先验”，观测的约束被摊薄。作业要求“去噪一定步数”，
 这个扫描就是那条要求下的定量回答：在这个模型上，16 步够用，8 步是下限。
 
-\subsection{听感：装置与待填的表}
+\subsection{听感：耳朵怎么说}
+\label{sec:listening}
 
-听感实验的数据还没有回收。这里给出的是装置、刺激与预注册的分析方案，
-以及一张骨架表（表~\ref{tab:listening}）。装置见附录~\ref{app:listening}。
+\ListenN 名听者做完 24 题，共 \ListenJudged 个判定（表~\ref{tab:listening}）；装置见附录~\ref{app:listening}。
+三组的读数并不同向，但都与符号层面的结果互相印证。
 
 \input{tables/tab_listening}
 
-之所以把“留白”写进论文而不是省略，是因为这三组比较的问题在数值上是不可替代的：
-T1 问“指标好的听起来好吗”，T2 问“\StyleP 的条件一致性能不能被耳朵听出来”，
-T3 问“扩散模型比三阶马尔科夫更像人唱的吗”。三个问题都没有符号指标能回答。
-装置已经把这三件事做成了双盲、随机化、可导出的 24 题，剩下的部分需要人。
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{listening.pdf}
+\caption{三组中“选中左侧模型”的判定比例与 95\% 聚类自助区间（每组 \ListenPerBlock 个判定、\ListenN 名听者）。
+虚线是 50\%。T1、T2 的左侧是模型 P（右侧是模型 A），T3 的左侧是模型 P（右侧是三阶 $n$-gram）。}
+\label{fig:listening}
+\end{figure}
+
+\textbf{T3 自然度：扩散明显胜过三阶马尔科夫。} \ListenNaturalShare 的判定
+（[\ListenNaturalLow, \ListenNaturalHigh]）选择扩散样本“更像人唱出来的”；
+\ListenNaturalFav\ 名决定性听者全部偏向扩散，8 道题胜出 \ListenNaturalWon。
+听者级符号检验 $p=\ListenNaturalP$——这是 \ListenN 人时能取到的\emph{最小}双侧 $p$，
+所以“不显著”只反映人数，不反映证据弱。这与符号层一致：三阶马尔科夫自由生成会漂
+（表~\ref{tab:baselines}），耳朵把这件事听到了。
+
+\textbf{T2 地域风格：没有证据表明省条件造成的风格能被听出来。} \ListenStyleShare
+（[\ListenStyleLow, \ListenStyleHigh]），$p=\ListenStyleP$；决定性听者 \ListenStyleFav，
+8 道题 \ListenStyleWon。符号层省条件模型的条件一致性是 \StyleP（随机 \Chance），
+说明“可被 11 类分类器读出的那部分风格”确实出现了一些；但这部分变化没有跨过配对听辨的阈限。
+本文只能报后者：在这个强制二选一里，听者分辨不出哪条被给了省份条件。
+要把它读成“差异不存在”需要更多听者，而 \ListenN 名听者做不到。
+
+\textbf{T1 重建保真：省条件没有带来可听出的保真度差异。} \ListenReconShare
+（[\ListenReconLow, \ListenReconHigh]），$p=\ListenReconP$；决定性听者 \ListenReconFav 都偏向 P，
+8 道题 \ListenReconWon。方向偏 P 但 5 人下不显著，这与符号层的零结果一致
+（\S\ref{sec:recon}）：重建的输入本身已经带着地域信息，多一张省份表并不改变听感。
+
+\textbf{听者间一致性很低，但 $\kappa$ 要小心读。} Fleiss' $\kappa$ 在 T1/T2/T3 分别是
+\ListenReconKappa、\ListenStyleKappa、\ListenNaturalKappa。逐题原始一致率分别是
+\ListenReconRaw、\ListenStyleRaw、\ListenNaturalRaw，票型多为 4:1 或 5:0；
+但 $\kappa$ 在一边压倒（例如 T3 有 80\% 选 P）时会被压向 0，这是 $\kappa$ 的已知毛病。
+因此本文同时报偏好比例与逐题票型，不把 $\kappa$ 当作一致性的判据。
 
 % ======================================================================
 \section{讨论}
@@ -758,7 +789,10 @@ T3 问“扩散模型比三阶马尔科夫更像人唱的吗”。三个问题�
 
 \textbf{（3）指标与目标错配。} 整音符准确率奖励“保守”，听感偏好“像民歌”。
 上一版已经看到取最大在重建上最优、在生成上塌缩成单音；本文因改用联合编码与采样解码，
-这个问题不再出现，但“指标好=听感好”仍然没有被证明——这正是听感实验的位置。
+这个问题不再出现，但“指标好=听感好”并没有被自动保证。把听感实验（\S\ref{sec:listening}）
+与符号指标并排看：自然度上扩散的 \ListenNaturalShare 与符号层的“马尔科夫会漂”同向；
+而省条件的符号一致性 \StyleP 在配对听辨里只有 \ListenStyleShare——
+符号指标与听感的对应关系要按题组分别读，不能由前者推出后者。
 
 \textbf{（4）尺子可以被优化。} 这是新的。省份一致性用的是分类器，而分类器是一个可微（或至少可搜索）
 的函数，遗传算法可以直接把它优化到 \StyleGA。任何用分类器做风格度量的工作，
@@ -790,8 +824,10 @@ token 预算 & 每个音符约 \MeanTicks 个 token & 每个音符 1 个 token \
 \subsection{局限}
 
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-\item \textbf{听感数据尚未回收。} 装置与方案就绪，判定需要人。这是本文最大的空缺，
-      也是它为什么把“留白”写进表~\ref{tab:listening} 而不是含糊带过。
+\item \textbf{听感样本小，且全部是未受训听者。} \ListenN 名听者、\ListenJudged 个判定，均自报未受 $\ge3$ 年训练。
+      听者级符号检验在这一人数下能取到的最小 $p$ 是 \ListenMinP，所以 T3 的 \ListenNaturalShare 与
+      T1 的 \ListenReconShare 都停在“不显著”；T2 的 \ListenStyleShare 只能读作“没有证据”，
+      不能读作“证明听不出”。受训/未受训的分层比较无法进行。
 \item \textbf{省份是地域风格的粗糙代理。} 一个省内还有方言区、体裁（号子、山歌、小调）
       与题材的差异；十一分类只是把这种差异投影到一个行政标签上。更强的设计应当用
       “体裁 $\times$ 方言区”作条件，但语料里的标注不足以支撑。
@@ -817,9 +853,12 @@ token 预算 & 每个音符约 \MeanTicks 个 token & 每个音符 1 个 token \
 同一分类器在真实留出集上的参照为 \CeilWindow。遗传算法可以直接把这一指标优化至 \StyleGA，
 同时产生偏离真实语料的音程和时值统计。扩散样本整体复现了局部音程分布，绝对音级分布仍有偏差。
 
-最后是那份留白：听感实验的装置、刺激与预注册分析已经就绪，真人的判定还没有。
-符号指标能说“音高对了多少”，说不了“像不像民歌”。这句话在本文里不是修辞，
-而是一张等待填写的表（表~\ref{tab:listening}）。
+最后，耳朵给出的答案与符号指标不冲突，但也不重叠。\ListenN 名听者的 \ListenJudged 个判定里，
+扩散样本以 \ListenNaturalShare 被选为“更像人唱的”（\ListenNaturalFav\ 决定性听者，逐题 \ListenNaturalWon），
+把三阶马尔科夫自由生成时会漂这件事测了出来（$p=\ListenNaturalP$，已是这一人数下的最小值）。
+而地域风格的省条件在配对听辨中只有 \ListenStyleShare（$p=\ListenStyleP$）：
+11 类分类器能读出的那部分风格，没有跨过强制二选一的听辨阈限。
+符号指标能说“音高对了多少”，说不了“像不像民歌”；表~\ref{tab:listening} 是这句话对应的实测。
 
 % ======================================================================
 \appendix
@@ -893,7 +932,8 @@ python -m http.server -d listening/public 8000
 页面只读 \code{stimuli.json}（音符序列）；答案键 \code{key.json} 放在被服务目录之外，
 听者即使查看页面源码或直接访问服务器也拿不到方法标签。
 听者结束时导出 CSV，放进 \code{listening/responses/}，再运行
-\code{python listening/analyze.py} 就会把表~\ref{tab:listening} 填满。
+\code{python listening/analyze.py} 就会写出 \code{listening/results.json} 并重画
+表~\ref{tab:listening} 与图~\ref{fig:listening}；本文的 \ListenN 份 CSV 即在该目录里。
 
 \section{规模阶梯}
 \label{app:scale}

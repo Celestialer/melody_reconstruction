@@ -1,0 +1,168 @@
+{
+  "listeners": [
+    "fuquan",
+    "gsb",
+    "hyh",
+    "szmxgg",
+    "xy"
+  ],
+  "trained": {
+    "fuquan": 0,
+    "gsb": 0,
+    "hyh": 0,
+    "szmxgg": 0,
+    "xy": 0
+  },
+  "blocks": {
+    "T1": {
+      "name": "重建保真",
+      "trials": 40,
+      "listeners": 5,
+      "treatment_share": 0.625,
+      "low": 0.55,
+      "high": 0.7,
+      "items": 8,
+      "items_preferring_treatment": 5,
+      "unanimous_items": 2,
+      "raw_agreement": 0.75,
+      "p_value": 0.125,
+      "p_method": "listener-level sign test",
+      "listeners_favouring": 4,
+      "listeners_decisive": 4,
+      "kappa": 0.14666666666666686,
+      "strata": {
+        "untrained": {
+          "listeners": 5,
+          "trials": 40,
+          "treatment_share": 0.625,
+          "low": 0.55,
+          "high": 0.7
+        }
+      },
+      "fisher_trained_vs_untrained": NaN,
+      "seconds_median": 39.65,
+      "per_listener": {
+        "fuquan": [
+          4,
+          4
+        ],
+        "gsb": [
+          5,
+          3
+        ],
+        "hyh": [
+          5,
+          3
+        ],
+        "szmxgg": [
+          6,
+          2
+        ],
+        "xy": [
+          5,
+          3
+        ]
+      }
+    },
+    "T2": {
+      "name": "地域风格",
+      "trials": 40,
+      "listeners": 5,
+      "treatment_share": 0.5,
+      "low": 0.35,
+      "high": 0.65,
+      "items": 8,
+      "items_preferring_treatment": 4,
+      "unanimous_items": 0,
+      "raw_agreement": 0.6499999999999999,
+      "p_value": 1.0,
+      "p_method": "listener-level sign test",
+      "listeners_favouring": 2,
+      "listeners_decisive": 4,
+      "kappa": -0.09999999999999987,
+      "strata": {
+        "untrained": {
+          "listeners": 5,
+          "trials": 40,
+          "treatment_share": 0.5,
+          "low": 0.35,
+          "high": 0.65
+        }
+      },
+      "fisher_trained_vs_untrained": NaN,
+      "seconds_median": 44.5,
+      "per_listener": {
+        "fuquan": [
+          2,
+          6
+        ],
+        "gsb": [
+          3,
+          5
+        ],
+        "hyh": [
+          4,
+          4
+        ],
+        "szmxgg": [
+          6,
+          2
+        ],
+        "xy": [
+          5,
+          3
+        ]
+      }
+    },
+    "T3": {
+      "name": "自然度",
+      "trials": 40,
+      "listeners": 5,
+      "treatment_share": 0.8,
+      "low": 0.7,
+      "high": 0.9,
+      "items": 8,
+      "items_preferring_treatment": 8,
+      "unanimous_items": 3,
+      "raw_agreement": 0.8,
+      "p_value": 0.0625,
+      "p_method": "listener-level sign test",
+      "listeners_favouring": 5,
+      "listeners_decisive": 5,
+      "kappa": -0.015625000000000368,
+      "strata": {
+        "untrained": {
+          "listeners": 5,
+          "trials": 40,
+          "treatment_share": 0.8,
+          "low": 0.7,
+          "high": 0.9
+        }
+      },
+      "fisher_trained_vs_untrained": NaN,
+      "seconds_median": 20.4,
+      "per_listener": {
+        "fuquan": [
+          6,
+          2
+        ],
+        "gsb": [
+          6,
+          2
+        ],
+        "hyh": [
+          7,
+          1
+        ],
+        "szmxgg": [
+          8,
+          0
+        ],
+        "xy": [
+          5,
+          3
+        ]
+      }
+    }
+  }
+}

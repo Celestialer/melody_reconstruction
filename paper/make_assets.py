@@ -891,26 +891,65 @@ def tab_baselines(derived: dict) -> None:
 
 
 def tab_listening(derived: dict) -> None:
-    write("tab_listening.tex", """\\begin{table}[htbp]
+    listening = derived.get("listening") or {}
+    blocks = listening.get("blocks") or {}
+    if not blocks:
+        write("tab_listening.tex", """\\begin{table}[htbp]
 \\centering
-\\caption{听感实验的待填骨架。每一格的定义在此写死，收到 CSV 后用 \\code{listening/analyze.py}
-一次填满；本文不预设任何数值。}
+\\caption{听感实验（尚无回收数据）。}
 \\label{tab:listening}
 \\small
-\\begin{tabular}{lcccc}
+\\begin{tabular}{llccc}
 \\toprule
 题组 & 比较 & 判定数 & 偏好比例 [95\\% CI] & 检验 \\\\
 \\midrule
-T1 重建保真 & 模型 P vs 模型 A & $8\\times N$ & 待填 & 二项检验（$H_0:0.5$） \\\\
-T2 地域风格 & 模型 P vs 模型 A & $8\\times N$ & 待填 & 二项检验 \\\\
-T3 自然度 & 模型 P vs 三阶 $n$-gram & $8\\times N$ & 待填 & 二项检验 \\\\
-\\midrule
-分层 & 受训 vs 未受训 & -- & 待填 & Fisher 精确检验 \\\\
-一致性 & 听者间 & -- & 待填 & Fleiss' $\\kappa$ \\\\
+\\multicolumn{5}{c}{暂无数据} \\\\
 \\bottomrule
 \\end{tabular}
 \\end{table}
 """)
+        return
+    labels = {"T1": ("T1 重建保真", "模型 P vs 模型 A"),
+              "T2": ("T2 地域风格", "模型 P vs 模型 A"),
+              "T3": ("T3 自然度", "模型 P vs 三阶 $n$-gram")}
+    rows = []
+    for block in ("T1", "T2", "T3"):
+        entry = blocks.get(block)
+        if not entry:
+            continue
+        title, comparison = labels[block]
+        rows.append(" & ".join([
+            title, comparison,
+            f"{entry['trials']}",
+            f"{entry['treatment_share']*100:.1f} [{entry['low']*100:.1f}, {entry['high']*100:.1f}]",
+            f"${entry['p_value']:.3f}$（{entry['listeners_favouring']}/{entry['listeners_decisive']}）",
+            f"${entry['kappa']:.2f}$",
+        ]) + r" \\")
+    n_listeners = len(listening.get("listeners") or [])
+    trained = int(sum(int(v) for v in (listening.get("trained") or {}).values()))
+    if trained == 0:
+        stratum = f"{n_listeners} 名听者均自报未受 $\\ge3$ 年音乐训练，分层比较无法进行。"
+    else:
+        stratum = f"受训 {trained} 名、未受训 {n_listeners - trained} 名；分层结果见 \\code{{listening/results.json}}。"
+    write("tab_listening.tex", f"""\\begin{{table}}[htbp]
+\\centering
+\\caption{{听感实验：{n_listeners} 名听者的全部判定（每判定为一次 0/1 选择，$n={blocks['T1']['trials']}$ 判定/组）。
+“偏好比例”为比较中选中左侧模型的比例，方括号内是按听者聚类的 95\\% 自助区间；
+“检验”列为听者级双侧符号检验 $p$ 与偏向左侧模型的听者数（只计多数偏好成立的听者）；
+末列为 8 道题上的 Fleiss' $\\kappa$。{stratum}}}
+\\label{{tab:listening}}
+\\small
+\\setlength{{\\tabcolsep}}{{4pt}}
+\\begin{{tabular}}{{llcccc}}
+\\toprule
+题组 & 比较 & 判定数 & 偏好比例 [95\\% CI] & 检验 $p$（听者） & $\\kappa$ \\\\
+\\midrule
+{chr(10).join(rows)}
+\\bottomrule
+\\end{{tabular}}
+\\end{{table}}
+""")
+    print("  tab_listening from listening/results.json")
 
 
 def tab_scale(derived: dict, output: Path) -> None:
@@ -1023,6 +1062,35 @@ def numbers(derived: dict, output: Path) -> None:
     gap = abs(metric("gene", True, "model", 16, "note_exact")
               - metric("event", True, "model", 16, "note_exact")) * 100
 
+    listening = derived.get("listening") or {}
+    listen_blocks = listening.get("blocks") or {}
+
+    def listen(block: str, field: str) -> float:
+        return (listen_blocks.get(block) or {}).get(field, float("nan"))
+
+    def listen_pct(block: str, field: str) -> str:
+        return pct(listen(block, field))
+
+    def listen_p(block: str) -> str:
+        value = listen(block, "p_value")
+        return "--" if (isinstance(value, float) and math.isnan(value)) else f"{value:.3f}"
+
+    def listen_pair(block: str) -> str:
+        fav = listen(block, "listeners_favouring")
+        if isinstance(fav, float) and math.isnan(fav):
+            return "--"
+        return f"{int(fav)}/{int(listen(block, 'listeners_decisive'))}"
+
+    def listen_won(block: str) -> str:
+        won = listen(block, "items_preferring_treatment")
+        if isinstance(won, float) and math.isnan(won):
+            return "--"
+        return f"{int(won)}/{int(listen(block, 'items'))}"
+
+    def listen_kappa(block: str) -> str:
+        value = listen(block, "kappa")
+        return "--" if math.isnan(value) else f"${value:.2f}$"
+
     macros = {
         # corpus
         "NSongs": f"{total_songs:,}", "NNotes": f"{total_notes:,}",
@@ -1134,6 +1202,35 @@ def numbers(derived: dict, output: Path) -> None:
         "GAPent": pct(base("ga", "stat_pentatonic")),
         "RecoveredGA": f"{base('ga', 'recovered'):.1f}",
         "DenseGap": f"{(gen_stat('event', True, 'stat_density') / max(1e-9, (derived['gen'][0].get('reference') or {}).get('density', 1.0)) - 1) * 100:.0f}\\%",
+        # listening experiment (listening/results.json)
+        "ListenN": str(len(listening.get("listeners") or [])) if listen_blocks else "--",
+        "ListenJudged": str(int(sum(int(b.get("trials", 0)) for b in listen_blocks.values()))) if listen_blocks else "--",
+        "ListenPerBlock": str(int(listen("T1", "trials"))) if listen_blocks else "--",
+        "ListenMinP": "0.0625",
+        "ListenReconShare": listen_pct("T1", "treatment_share"),
+        "ListenReconLow": listen_pct("T1", "low"),
+        "ListenReconHigh": listen_pct("T1", "high"),
+        "ListenReconP": listen_p("T1"),
+        "ListenReconFav": listen_pair("T1"),
+        "ListenReconWon": listen_won("T1"),
+        "ListenReconKappa": listen_kappa("T1"),
+        "ListenReconRaw": listen_pct("T1", "raw_agreement"),
+        "ListenStyleShare": listen_pct("T2", "treatment_share"),
+        "ListenStyleLow": listen_pct("T2", "low"),
+        "ListenStyleHigh": listen_pct("T2", "high"),
+        "ListenStyleP": listen_p("T2"),
+        "ListenStyleFav": listen_pair("T2"),
+        "ListenStyleWon": listen_won("T2"),
+        "ListenStyleKappa": listen_kappa("T2"),
+        "ListenStyleRaw": listen_pct("T2", "raw_agreement"),
+        "ListenNaturalShare": listen_pct("T3", "treatment_share"),
+        "ListenNaturalLow": listen_pct("T3", "low"),
+        "ListenNaturalHigh": listen_pct("T3", "high"),
+        "ListenNaturalP": listen_p("T3"),
+        "ListenNaturalFav": listen_pair("T3"),
+        "ListenNaturalWon": listen_won("T3"),
+        "ListenNaturalKappa": listen_kappa("T3"),
+        "ListenNaturalRaw": listen_pct("T3", "raw_agreement"),
     }
     body = "\n".join(f"\\newcommand{{\\{name}}}{{{text}}}" for name, text in macros.items())
     (ROOT / "numbers.tex").write_text(
@@ -1148,6 +1245,33 @@ def abstract(derived: dict) -> None:
         print("  abstract.tex (kept)")
         return
     path.write_text("摘要待生成。\n", encoding="utf-8")
+
+
+def fig_listening(derived: dict) -> None:
+    blocks = (derived.get("listening") or {}).get("blocks") or {}
+    order = (("T1", "T1 重建保真"), ("T2", "T2 地域风格"), ("T3", "T3 自然度"))
+    entries = [(label, blocks[key]) for key, label in order if key in blocks]
+    if not entries:
+        return
+    fig, ax = plt.subplots(figsize=(4.6, 2.5))
+    positions = np.arange(len(entries))
+    values = np.array([entry["treatment_share"] for _, entry in entries])
+    lows = values - np.array([entry["low"] for _, entry in entries])
+    highs = np.array([entry["high"] for _, entry in entries]) - values
+    ax.bar(positions, values, color=DEEP, width=0.55, edgecolor="white", lw=0.5, zorder=2)
+    ax.errorbar(positions, values, yerr=[lows, highs], fmt="none", color=INK, lw=0.9,
+                capsize=3, zorder=3)
+    for pos, value, high in zip(positions, values, highs):
+        ax.text(pos, value + high + 0.045, f"{value*100:.1f}%", ha="center", va="bottom",
+                fontsize=8, color=INK)
+    ax.axhline(0.5, color=GREY, lw=0.9, ls=":")
+    ax.text(len(entries) - 0.45, 0.515, "50%", fontsize=7, color=GREY, ha="right")
+    ax.set_xticks(positions)
+    ax.set_xticklabels([label for label, _ in entries], fontsize=8)
+    ax.set_ylim(0, 1.0)
+    ax.set_ylabel("选择左侧模型的判定比例", fontsize=8)
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    save(fig, "listening")
 
 
 def main() -> None:
@@ -1168,15 +1292,14 @@ def main() -> None:
     tab_gen(derived)
     tab_control(derived)
     tab_baselines(derived)
-    if not (TABLES / "tab_listening.tex").is_file():
-        tab_listening(derived)
+    tab_listening(derived)
     tab_scale(derived, arguments.output)
     numbers(derived, arguments.output)
     abstract(derived)
     if arguments.figures:
         print("figures")
         for builder in (fig_encoding, fig_corpus, fig_recon, fig_style, fig_mechanism,
-                        fig_control, fig_steps, fig_baselines):
+                        fig_control, fig_steps, fig_baselines, fig_listening):
             try:
                 builder(derived)
             except Exception as error:  # a missing result must not stop the build

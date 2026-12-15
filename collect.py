@@ -132,12 +132,15 @@ def main(arguments) -> None:
         "corpus": {name: read(arguments.data / f"corpus_{name}.json")
                    for name in ENCODINGS},
         "songs": (read(arguments.data / "songs.json") or {}).get("split_counts"),
+        "listening": read(arguments.listening),
     }
     arguments.out.parent.mkdir(parents=True, exist_ok=True)
     arguments.out.write_text(json.dumps(derived, ensure_ascii=False, indent=1) + "\n",
                              encoding="utf-8")
+    listening = derived["listening"] or {}
     print(f"recon {len(derived['recon'])} rows, gen {len(derived['gen'])}, "
-          f"baselines {len(derived['baselines'])}, control {len(derived['control'])}")
+          f"baselines {len(derived['baselines'])}, control {len(derived['control'])}, "
+          f"listening blocks {len(listening.get('blocks') or {})}")
 
 
 if __name__ == "__main__":
@@ -145,5 +148,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=Path("output"))
     parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--data", type=Path, default=Path("data"))
+    parser.add_argument("--listening", type=Path, default=Path("listening/results.json"))
     parser.add_argument("--out", type=Path, default=Path("paper/derived.json"))
     main(parser.parse_args())
