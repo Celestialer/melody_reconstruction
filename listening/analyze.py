@@ -196,7 +196,7 @@ def main(arguments) -> None:
         return
     result = analyse(responses, key)
     arguments.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
-                             encoding="utf-8")
+                             encoding="utf-8", newline="\n")
     for block, entry in result["blocks"].items():
         print(f"{block} {entry['name']}: {entry['treatment_share']*100:.1f}% "
               f"[{entry['low']*100:.1f}, {entry['high']*100:.1f}] n={entry['trials']} "
