@@ -39,21 +39,38 @@ def engrave(toolkit, path: Path) -> bytes:
         return layout.convert_to_pdf()
 
 
+def pick_cjk_font() -> tuple[str, str | None]:
+    for candidate in (
+        Path("C:/Windows/Fonts/simhei.ttf"),
+        Path("C:/Windows/Fonts/msyh.ttc"),
+        Path("C:/Windows/Fonts/simsun.ttc"),
+        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
+        Path("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"),
+    ):
+        if candidate.exists():
+            return ("cjk", str(candidate))
+    return ("china-s", None)
+
+
 def main() -> None:
     toolkit = verovio.toolkit()
     toolkit.setOptions({"adjustPageHeight": True, "breaks": "none", "header": "none",
                         "footer": "none", "pageWidth": 1600, "scale": 36,
                         "pageMarginTop": 10, "pageMarginBottom": 10,
                         "pageMarginLeft": 20, "pageMarginRight": 20})
+    fontname, fontfile = pick_cjk_font()
     with pymupdf.open() as figure:
         page = figure.new_page(width=600, height=413)
         ink = (0.12, 0.21, 0.31)
         rule = (0.82, 0.86, 0.91)
-        page.insert_text((16, 16), "原曲  ·  前两小节", fontname="china-s", fontsize=12, color=ink)
+        page.insert_text((16, 16), "原曲  ·  前两小节", fontname=fontname, fontfile=fontfile,
+                         fontsize=12, color=ink)
         with pymupdf.open("pdf", engrave(toolkit, SCORES / "reference.musicxml")) as score:
             page.show_pdf_page(pymupdf.Rect(160, 10, 438, 73), score, 0)
-        page.insert_text((69, 92), "受扰输入", fontname="china-s", fontsize=12, color=ink)
-        page.insert_text((340, 92), "模型 P 重建", fontname="china-s", fontsize=12, color=ink)
+        page.insert_text((69, 92), "受扰输入", fontname=fontname, fontfile=fontfile,
+                         fontsize=12, color=ink)
+        page.insert_text((340, 92), "模型 P 重建", fontname=fontname, fontfile=fontfile,
+                         fontsize=12, color=ink)
         for index, level in enumerate((8, 16, 24, 32)):
             top = 99 + index * 78
             page.draw_line((14, top), (586, top), color=rule, width=0.6)
@@ -62,6 +79,8 @@ def main() -> None:
                 path = SCORES / f"t{level:02d}_{side}.musicxml"
                 with pymupdf.open("pdf", engrave(toolkit, path)) as score:
                     page.show_pdf_page(pymupdf.Rect(left, top + 3, left + 253, top + 74), score, 0)
+        if fontfile is not None:
+            figure.subset_fonts()
         figure.save(ROOT / "figures" / "score_example.pdf", garbage=4, deflate=True)
 
 

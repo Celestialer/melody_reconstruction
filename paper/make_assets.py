@@ -34,7 +34,7 @@ SAGE = "#5C7A5C"
 GREY = "#8A8F98"
 
 ENCODING_LABEL = {"gene": "网格 $\\mathcal{G}$", "event": "事件 $\\mathcal{E}$"}
-METHOD_LABEL = {"identity": "不动", "model": "本模型", "ngram3": "$n$-gram(3)",
+METHOD_LABEL = {"identity": "恒等基线", "model": "扩散模型", "ngram3": "$n$-gram(3)",
                 "ngram1": "$n$-gram(1)"}
 PROVINCES = ("上海", "北京", "吉林", "四川", "天津", "广东", "江苏", "河北", "河南", "海南", "陕西")
 
@@ -228,13 +228,14 @@ def fig_corpus(derived: dict) -> None:
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["音高", "时间"], fontsize=8)
     ax.set_ylabel("占全部格子的比例", fontsize=8)
-    ax.set_title("（d）网格编码的预算去向", fontsize=9, loc="left")
+    ax.set_title("（d）网格编码的符号构成", fontsize=9, loc="left")
     ax.text(1, share / 2, f"延长 {share*100:.0f}%", ha="center", va="center", fontsize=7.5,
             color="white")
     ax.text(0, pitch / 2, f"音符起点 {pitch*100:.0f}%", ha="center", va="center", fontsize=7.5,
             color="white")
-    ax.text(1, share + rest / 2, f"休止 {rest*100:.0f}%", ha="center", va="bottom", fontsize=7,
-            color=GREY)
+    ax.text(1, share + rest + 0.015, f"休止 {rest*100:.0f}%", ha="center", va="bottom",
+            fontsize=7, color=INK)
+    ax.set_ylim(0, max(0.72, share + rest + 0.09))
     save(fig, "corpus")
 
 
@@ -263,7 +264,7 @@ def fig_training(derived: dict, output: Path) -> None:
         ax.set_ylabel("验证交叉熵", fontsize=8)
         ax.set_ylim(bottom=None)
     axes[0].plot([], [], color=DEEP, label="模型 P（含省份）")
-    axes[0].plot([], [], color=OCHRE, label="模型 A（大杂烩）")
+    axes[0].plot([], [], color=OCHRE, label="模型 A（无省份条件）")
     axes[0].plot([], [], color=GREY, ls="-", label="种子 4721")
     axes[0].plot([], [], color=GREY, ls="--", label="种子 4722")
     axes[0].legend(loc="upper right")
@@ -336,11 +337,13 @@ def fig_style(derived: dict) -> None:
     ax.errorbar(positions[:4], values[:4], yerr=[row[2] for row in rows[:4]], fmt="none",
                 color=INK, lw=0.8, capsize=2)
     ax.axhline(1 / 11, color=GREY, lw=0.8, ls=":")
-    ax.text(-0.45, 1 / 11 + 0.01, "随机水平 9.1%", fontsize=7, color=GREY, ha="left")
+    ax.text(len(rows) - 0.55, 1 / 11 + 0.018, "随机水平 9.1%", fontsize=7, color=GREY,
+            ha="right", bbox=dict(facecolor="white", edgecolor="none", pad=1.2, alpha=0.85))
     if not math.isnan(ceiling):
         ax.axhline(ceiling, color=BRICK, lw=1.0, ls="--")
-        ax.text(-0.45, ceiling + 0.018, f"真实语料参照 {ceiling*100:.1f}%", fontsize=7,
-                color=BRICK, ha="left")
+        ax.text(len(rows) - 0.55, ceiling + 0.018, f"真实语料参照 {ceiling*100:.1f}%", fontsize=7,
+                color=BRICK, ha="right",
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.2, alpha=0.85))
     ax.set_xticks(positions)
     ax.set_xticklabels(labels, rotation=28, ha="right", fontsize=8)
     ax.set_ylabel("被判为所请求省份的比例", fontsize=8)
@@ -396,20 +399,23 @@ def fig_control(derived: dict) -> None:
         ax.set_xticks(positions)
         ax.set_xticklabels(names, rotation=20, ha="right", fontsize=7.5)
         ax.set_ylabel("跨条件距离 / 同条件距离", fontsize=8)
-        ax.set_title("（a）条件是否真的改变了输出", fontsize=9, loc="left")
+        ax.set_title("（a）跨条件与同条件输出距离比", fontsize=9, loc="left")
     ax = axes[1]
     for run, payload in sorted(control.items()):
         shift = payload.get("transposition") or {}
         if not shift:
             continue
-        ax.plot(shift["shifts"], shift["median_offset"], marker="o", ms=3,
-                color=DEEP if "_P_" in run else OCHRE, lw=1.0,
+        is_gene = run.startswith("gene_")
+        ax.plot(shift["shifts"], shift["median_offset"],
+                linestyle="-" if is_gene else "--",
+                marker="o" if is_gene else "s", ms=3.2,
+                color=DEEP if "_P_" in run else OCHRE, lw=1.1,
                 label=run.replace("gene_", "网格·").replace("event_", "事件·")
                        .replace("_s4721", ""))
     ax.plot([-3, 3], [-3, 3], color=GREY, lw=0.8, ls=":")
     ax.set_xlabel("移调条件 $s$（半音）", fontsize=8)
     ax.set_ylabel("输出音区的实际平移", fontsize=8)
-    ax.set_title("（b）移调旋钮", fontsize=9, loc="left")
+    ax.set_title("（b）移调条件响应曲线", fontsize=9, loc="left")
     ax.legend(fontsize=7, loc="upper left")
     save(fig, "control")
 
@@ -475,8 +481,8 @@ def fig_baselines(derived: dict) -> None:
         if tv < 0.12:
             cluster.append((tv, top1))
         else:
-            dx, dy = {"iid": (-16, -12), "markov3": (4, -13), "markov1": (6, 4),
-                      "markov2": (-10, 6)}.get(name, (6, 4))
+            dx, dy = {"iid": (-10, 8), "markov3": (6, 6), "markov1": (-16, 8),
+                      "markov2": (-28, 8)}.get(name, (6, 4))
             ax.annotate(name, (tv, top1), textcoords="offset points", xytext=(dx, dy), fontsize=7)
     if cluster:
         cx = float(np.mean([x for x, _ in cluster]))
@@ -484,6 +490,7 @@ def fig_baselines(derived: dict) -> None:
         ax.annotate("扩散\n（四种配置）", (cx, cy), textcoords="offset points", xytext=(26, 6),
                     fontsize=7, arrowprops=dict(arrowstyle="-", color=GREY, lw=0.6))
     ax.axhline(1 / 11, color=GREY, lw=0.8, ls=":")
+    ax.set_ylim(bottom=0.02)
     ax.set_xlabel("音程分布与真实语料的距离（TV）", fontsize=8)
     ax.set_ylabel("被判为所请求省份的比例", fontsize=8)
     save(fig, "baselines")
@@ -643,7 +650,7 @@ def tab_matrix(derived: dict) -> None:
 """)
     write("tab_matrix.tex", """\\begin{table}[htbp]
 \\centering
-\\caption{完整档位矩阵。不做“只挑一档”的删减：负结果与正结果同样列出。}
+\\caption{完整扰动档位重建结果矩阵（涵盖 $t=8,16,24,32$ 全部档位，完整呈现正向与负向结果）。}
 \\label{tab:matrix}
 \\small
 """ + "\n".join(blocks) + """
@@ -762,8 +769,8 @@ def tab_probe(derived: dict) -> None:
     write("tab_probe.tex", f"""\\begin{{table}}[htbp]
 \\centering
 \\caption{{地域风格可辨识度：留出测试集上的十一分类准确率。随机水平 9.1\\%，
-多数类基线 {probe.get('majority', 0)*100:.1f}\\%。前七行是同一把线性尺子的特征消融，
-后两行是更强学习器的旁证。}}
+多数类基线 {probe.get('majority', 0)*100:.1f}\\%。前七行为同一线性探针的特征族消融实验，
+后两行为更强非线性或判别式学习器的参照结果。}}
 \\label{{tab:probe}}
 \\small
 \\begin{{tabular}}{{lccc}}
@@ -832,9 +839,9 @@ def tab_control(derived: dict) -> None:
                     f"{shift.get('slope', float('nan')):.2f} \\\\")
     write("tab_control.tex", f"""\\begin{{table}}[htbp]
 \\centering
-\\caption{{可控性。第 2--4 列：同噪声换十一个条件的平均距离、同条件两次采样的平均距离、
-以及两者之比（接近 1 表示条件没起作用）。第 5 列：同噪声换条件时被判为请求省份的比例。
-第 6--7 列：从 $t=16$ 去噪后被判为目标省、源省的比例（源省和目标省不同）。第 8 列：移调旋钮的回归斜率。}}
+\\caption{{可控性检验结果。第 2--4 列：同噪声替换十一省条件的平均距离、同条件重复采样的平均距离
+及其比值（接近 1 表示条件未产生显著作用）。第 5 列：同噪声换条件时被判为请求省份的比例。
+第 6--7 列：从 $t=16$ 去噪后被判为目标省与源省的比例（源省与目标省不同）。第 8 列：移调条件响应的回归斜率。}}
 \\label{{tab:control}}
 \\small
 \\begin{{tabular}}{{lccccccc}}
@@ -876,7 +883,7 @@ def tab_baselines(derived: dict) -> None:
             f"{np.mean([r['distance_duration_tv'] for r in records]):.3f}"])) + " \\\\")
     write("tab_baselines.tex", f"""\\begin{{table}}[htbp]
 \\centering
-\\caption{{课堂四章的生成器。遗传算法直接优化请求省份的分类器得分，扩散 P 将省份作为模型输入。}}
+\\caption{{课程四类生成范式的对比结果。遗传算法直接以请求省份的分类器得分为适应度函数，扩散模型 P 将省份标签作为条件输入。}}
 \\label{{tab:baselines}}
 \\small
 \\begin{{tabular}}{{lcccc}}
@@ -888,6 +895,14 @@ def tab_baselines(derived: dict) -> None:
 \\end{tabular}
 \\end{table}
 """)
+
+
+def fmt_p(value: float) -> str:
+    if isinstance(value, float) and math.isnan(value):
+        return "--"
+    if abs(value * 1000 - round(value * 1000)) > 1e-6:
+        return f"{value:.4f}"
+    return f"{value:.3f}"
 
 
 def tab_listening(derived: dict) -> None:
@@ -922,7 +937,7 @@ def tab_listening(derived: dict) -> None:
             title, comparison,
             f"{entry['trials']}",
             f"{entry['treatment_share']*100:.1f} [{entry['low']*100:.1f}, {entry['high']*100:.1f}]",
-            f"${entry['p_value']:.3f}$（{entry['listeners_favouring']}/{entry['listeners_decisive']}）",
+            f"${fmt_p(entry['p_value'])}$（{entry['listeners_favouring']}/{entry['listeners_decisive']}）",
             f"${entry['kappa']:.2f}$",
         ]) + r" \\")
     n_listeners = len(listening.get("listeners") or [])
@@ -1072,8 +1087,7 @@ def numbers(derived: dict, output: Path) -> None:
         return pct(listen(block, field))
 
     def listen_p(block: str) -> str:
-        value = listen(block, "p_value")
-        return "--" if (isinstance(value, float) and math.isnan(value)) else f"{value:.3f}"
+        return fmt_p(listen(block, "p_value"))
 
     def listen_pair(block: str) -> str:
         fav = listen(block, "listeners_favouring")

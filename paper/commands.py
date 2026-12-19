@@ -40,8 +40,8 @@ def main(arguments) -> None:
         command_text.replace("_", "\\_") + "} \\\\" for name, command_text in rows)
     text = f"""\\begin{{table}}[htbp]
 \\centering
-\\caption{{每个运行的训练命令，由检查点内的 config 反向生成（\\code{{paper/commands.py}}），
-不是手写。}}
+\\caption{{各训练运行的完整命令行参数，由检查点内保存的配置字典经 \\code{{paper/commands.py}} 自动反向生成，
+确保与实际训练配置完全一致。}}
 \\label{{tab:commands}}
 \\begin{{tabular}}{{@{{}}>{{\\raggedright\\arraybackslash}}p{{0.22\\linewidth}}>{{\\raggedright\\arraybackslash}}p{{0.72\\linewidth}}@{{}}}}
 \\toprule
